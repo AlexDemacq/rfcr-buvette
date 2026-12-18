@@ -48,6 +48,8 @@ footer{z-index:3;position:absolute;left:48px;right:48px;bottom:14px;display:flex
 .p .logo{width:358px;height:340px}.p .logo{padding:8px}.p .logo .lg{font-size:17px}
 .p .logo.txt h3{font-size:46px}.p .logo.txt p{font-size:21px}
 .m .logo.txt h3{font-size:54px}.m .logo.txt p{font-size:24px}
+.m.sept{gap:20px;padding-left:40px;padding-right:40px}.m.sept .logo{width:352px;height:290px;padding:12px}.m.sept .logo .lg{font-size:17px;margin-top:8px}.m.sept .logo.txt h3{font-size:40px;margin-bottom:8px}.m.sept .logo.txt p{font-size:19px}
+.p.douze{gap:16px;padding-left:40px;padding-right:40px}.p.douze .logo{width:352px;height:190px;padding:8px;border-radius:14px}.p.douze .logo .lg{font-size:13px;margin-top:4px;line-height:1.2}.p.douze .logo.txt h3{font-size:34px;margin-bottom:6px}.p.douze .logo.txt p{font-size:16px}
 #devenir{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px}
 #devenir h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:150px;line-height:.95;letter-spacing:4px}
 #devenir p{font-size:38px;color:#a9c6ff}
@@ -95,7 +97,7 @@ const SPONSORS = {"gros":[{"img":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA
 
 /* Durées contractuelles : gros 15 s, moyens 10 s, petits 5 s. Le classement dure 10 s. */
 const DUREE_CLASSEMENT = 10000;
-const PAR = {gros:4, moy:5, pet:8};
+const PAR = {gros:4, moy:7, pet:12};
 const DUREES = {gros:15000, moy:10000, pet:5000, devenir:5000};
 function paquets(liste, taille){
   const n = Math.ceil(liste.length / taille), base = Math.floor(liste.length / n), reste = liste.length % n;
@@ -158,7 +160,7 @@ function afficher(){
     $("spons").querySelector("header").style.display = "flex";
     $("devenir").style.display = t.type === "devenir" ? "flex" : "none";
     $("grille").style.display = t.type === "devenir" ? "none" : "flex";
-    $("grille").className = ({gros:"g", moy:"m", pet:"p"}[t.type] || "") + (t.liste && t.liste.length === 4 ? " quatre" : "");
+    $("grille").className = ({gros:"g", moy:"m", pet:"p"}[t.type] || "") + (t.liste && t.liste.length === 4 ? " quatre" : "") + (t.type === "moy" && t.liste.length > 5 ? " sept" : "") + (t.type === "pet" && t.liste.length > 8 ? " douze" : "");
     if (t.liste) $("grille").replaceChildren(...t.liste.map(carteLogo));
     $("maj").textContent = "";
     $("page").textContent = "";
