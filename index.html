@@ -195,10 +195,25 @@ function relancer(){
   minuteur = setTimeout(() => aller(1), DUREE);
 }
 function aller(pas){ i = (i + pas + DIAPOS.length) % DIAPOS.length; afficher(); }
+const PARAMS = new URLSearchParams(location.search);
+function mesures(){
+  const vv = window.visualViewport, de = document.documentElement;
+  const l = Math.min(innerWidth, de.clientWidth || innerWidth, vv ? vv.width : innerWidth);
+  const h = Math.min(innerHeight, de.clientHeight || innerHeight, vv ? vv.height : innerHeight);
+  return {l, h, vv};
+}
 function ajuster(){
-  $("scene").style.transform = "translate(-50%,-50%) scale(" + Math.min(innerWidth/1600, innerHeight/900) + ")";
+  const m = mesures();
+  const k = parseFloat(PARAMS.get("echelle")) || 1;
+  $("scene").style.transform = "translate(-50%,-50%) scale(" + (Math.min(m.l/1600, m.h/900) * k) + ")";
+  if (PARAMS.has("diag")){
+    let d = $("diag");
+    if (!d){ d = document.createElement("pre"); d.id = "diag"; d.style.cssText = "position:fixed;left:0;top:0;z-index:99;background:#000;color:#0f0;font:28px monospace;padding:12px;white-space:pre"; document.body.append(d); }
+    d.textContent = "innerWidth " + innerWidth + "  innerHeight " + innerHeight + "\nclientWidth " + document.documentElement.clientWidth + "  clientHeight " + document.documentElement.clientHeight + "\nvisualViewport " + (m.vv ? Math.round(m.vv.width) + " x " + Math.round(m.vv.height) + " (zoom " + m.vv.scale + ")" : "absent") + "\nscreen " + screen.width + " x " + screen.height + "\ndevicePixelRatio " + devicePixelRatio + "\nechelle utilisée " + Math.min(m.l/1600, m.h/900).toFixed(3);
+  }
 }
 addEventListener("resize", ajuster);
+if (window.visualViewport) visualViewport.addEventListener("resize", ajuster);
 addEventListener("keydown", e => {
   if (e.key === "ArrowRight") aller(1);
   if (e.key === "ArrowLeft") aller(-1);
@@ -207,7 +222,7 @@ addEventListener("keydown", e => {
 addEventListener("click", () => aller(1));
 ajuster(); afficher();
 /* Toutes les 30 minutes, recharge la page avec une adresse neuve : le navigateur de la télé ne peut pas réutiliser une ancienne copie en cache */
-setTimeout(() => location.replace(location.pathname + "?t=" + Date.now()), 1800000);
+setTimeout(() => { PARAMS.set("t", Date.now()); location.replace(location.pathname + "?" + PARAMS.toString()); }, 1800000);
 </script>
 </body>
 </html>
